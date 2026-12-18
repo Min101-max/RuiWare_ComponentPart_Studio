@@ -15,8 +15,6 @@ import { assessInterfaceCompatibility } from "../domain/interfaceCompatibility";
 import { alignInterfaceFaces } from "../domain/faceAlignment";
 import { loadConnectionGeometry } from "../library/connectionGeometry";
 import { connectionStateKey } from "../domain/connectionState";
-import { memberParameterPatch } from "../domain/memberParameterEdit";
-import type { ParameterValue } from "../domain/component";
 import { useModelEditing } from "./useModelEditing";
 import { canEnterStage } from "../domain/selectionProgress";
 import { confirmSelection, fetchRecipes, type ComponentRecipe } from "../library/componentSelection";
@@ -130,14 +128,6 @@ export function useComponentWorkspace() {
   }, [shared.dirty]);
 
   function dispatch(action: ComponentAction) { return controller.current?.dispatch(action) ?? false; }
-
-  function setMemberParameter(memberId: string, parameterId: string, value: ParameterValue) {
-    const current = controller.current?.getSnapshot().document;
-    const member = current?.assembly.members.find(item => item.id === memberId);
-    if (!editable || !current || current.geometryDesign || !member || member.parameterValues[parameterId] === value) return;
-    const patch = memberParameterPatch(member, current.bindings, parameterId, value);
-    if (patch) dispatch({ type: "member.patch", id: memberId, patch });
-  }
 
   function setStage(next: StageId) {
     const current = controller.current?.getSnapshot() ?? shared;
@@ -429,7 +419,7 @@ export function useComponentWorkspace() {
     copyMember, duplicateMembers, copySelection, startPaste, cancelPaste, pasteAt, pasteMembers, pasteAnchor,
     removeSelection, toggleGroup, enterComponent,
     moveMember, transformMember, transformMembers, setPlanarMovement, groundMember, undoModel, undoCount, undoing,
-    downloadLocalDraft, draftBackupMessage, setMemberParameter,
+    downloadLocalDraft, draftBackupMessage,
     onEvidenceUploaded: (draftId: string, additions: import("../domain/component").EvidenceFile[]) => controller.current?.appendEvidence(draftId, additions) ?? false,
     dismissAgentChanges: () => controller.current?.dismissAgentChanges(),
     reviewAgentProposal: (id: string, decision: 'accept' | 'reject') => { void controller.current?.reviewProposal(id, decision); },
